@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>各行各業聽力測驗 - 分開計分版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background: #f0f4f8; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .btn-hover { transition: all 0.2s ease; }
+        .btn-hover:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-md w-full glass rounded-3xl shadow-2xl p-8">
+        <!-- 登入介面 -->
+        <div id="login-screen" class="space-y-6 text-center">
+            <h1 class="text-3xl font-bold text-blue-600">職業聽力測驗</h1>
+            <p class="text-gray-500 text-sm">Walks of Life Comprehensive Test</p>
+            <div class="bg-blue-50 p-4 rounded-xl text-left text-sm text-blue-800 space-y-2">
+                <p class="font-bold border-b border-blue-200 pb-1">計分方式：</p>
+                <p>• 基礎題：共 25 題，每題 2 分 (滿分 50)</p>
+                <p>• 進階題：共 25 題，每題 2 分 (滿分 50)</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="student-name" placeholder="請輸入您的姓名" 
+                    class="w-full px-4 py-3 rounded-xl border-2 border-blue-100 focus:border-blue-500 outline-none transition-all">
+                <button onclick="startQuiz()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold btn-hover shadow-lg text-lg">
+                    進入測驗
+                </button>
+            </div>
+        </div>
+
+        <!-- 測驗介面 -->
+        <div id="quiz-screen" class="hidden space-y-6">
+            <div class="flex justify-between items-center text-sm font-bold">
+                <span id="quiz-level" class="text-blue-500">難度：基礎題</span>
+                <span id="quiz-progress" class="text-gray-400">1 / 50</span>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 2%"></div>
+            </div>
+
+            <div class="flex flex-col items-center py-6 space-y-4">
+                <button onclick="playAudio()" class="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center shadow-inner btn-hover">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                </button>
+                <button id="hint-btn" onclick="showHint()" class="hidden text-sm text-orange-500 border border-orange-200 px-3 py-1 rounded-full hover:bg-orange-50">顯示雙語提示</button>
+                <div id="hint-box" class="hidden w-full space-y-2">
+                    <p id="hint-en" class="text-gray-500 text-xs italic bg-white p-3 rounded-t-xl border-x border-t border-orange-100"></p>
+                    <p id="hint-zh" class="text-orange-600 text-sm font-medium bg-orange-50 p-3 rounded-b-xl border-x border-b border-orange-100"></p>
+                </div>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <!-- 結果介面 -->
+        <div id="result-screen" class="hidden text-center space-y-6">
+            <h2 class="text-3xl font-bold text-green-600">測驗報告</h2>
+            <div class="space-y-3">
+                <p class="text-gray-600"><span id="display-name" class="font-bold underline"></span> 同學：</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100">
+                        <p class="text-xs text-blue-600 font-bold uppercase">基礎題得分</p>
+                        <p class="text-3xl font-black text-blue-800"><span id="score-basic">0</span><span class="text-sm font-normal text-blue-400">/50</span></p>
+                    </div>
+                    <div class="bg-orange-50 p-4 rounded-2xl border border-orange-100">
+                        <p class="text-xs text-orange-600 font-bold uppercase">進階題得分</p>
+                        <p class="text-3xl font-black text-orange-800"><span id="score-adv">0</span><span class="text-sm font-normal text-orange-400">/50</span></p>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-4 rounded-2xl">
+                    <p class="text-xs text-gray-400 font-bold uppercase">總體評分</p>
+                    <p class="text-4xl font-black text-white"><span id="score-total">0</span><span class="text-sm font-normal text-gray-500">/100</span></p>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold btn-hover shadow-lg">
+                重新開始測驗
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { en: "Baker", zh: "麵包師" }, { en: "Bartender", zh: "酒保" },
+            { en: "Cook", zh: "廚師" }, { en: "Waiter", zh: "服務生" },
+            { en: "Vendor", zh: "小販" }, { en: "Cashier", zh: "出納員" },
+            { en: "Businessman", zh: "商人" }, { en: "Salesperson", zh: "推銷員" },
+            { en: "Accountant", zh: "會計師" }, { en: "Programmer", zh: "程式設計師" },
+            { en: "Engineer", zh: "工程師" }, { en: "Technician", zh: "技師" },
+            { en: "Mechanic", zh: "機械技工" }, { en: "Tour guide", zh: "導遊" },
+            { en: "Flight attendant", zh: "空服員" }, { en: "Pilot", zh: "飛行員" },
+            { en: "Fashion designer", zh: "服裝設計師" }, { en: "Tailor", zh: "裁縫師" },
+            { en: "Beautician", zh: "美容師" }, { en: "Hairdresser", zh: "美髮師" },
+            { en: "Sailor", zh: "水手" }, { en: "Captain", zh: "船長" },
+            { en: "Fisherman", zh: "漁夫" }, { en: "Gardener", zh: "園丁" },
+            { en: "Florist", zh: "花商" }, { en: "Farmer", zh: "農夫" }
+        ];
+
+        const advancedQuestions = [
+            { text: "I bake fresh bread and delicious cookies every morning.", ans: "Baker", hint: "我每天早上烤新鮮麵包和餅乾。" },
+            { text: "I mix drinks and serve customers at the bar.", ans: "Bartender", hint: "我在酒吧調配飲料並服務客人。" },
+            { text: "I prepare food in a restaurant kitchen.", ans: "Cook", hint: "我在餐廳廚房準備食物。" },
+            { text: "I bring food to your table in a restaurant.", ans: "Waiter", hint: "我在餐廳把食物送到你的桌上。" },
+            { text: "I sell things on the street or at a market.", ans: "Vendor", hint: "我在街上或市場賣東西。" },
+            { text: "I handle money and help customers pay at the store.", ans: "Cashier", hint: "我在商店處理金錢並幫客人結帳。" },
+            { text: "I work in an office and manage a company.", ans: "Businessman", hint: "我在辦公室工作並管理公司。" },
+            { text: "I try to sell products to people and explain how they work.", ans: "Salesperson", hint: "我向人們推銷產品並解釋其功能。" },
+            { text: "I work with numbers and keep track of money for a business.", ans: "Accountant", hint: "我處理數字並記錄公司的帳目。" },
+            { text: "I write code and create computer software or apps.", ans: "Programmer", hint: "我寫程式碼並建立電腦軟體或應用程式。" },
+            { text: "I design and build bridges, roads, or machines.", ans: "Engineer", hint: "我設計並建造橋樑、道路或機器。" },
+            { text: "I fix broken things and maintain technical equipment.", ans: "Technician", hint: "我修理壞掉的東西並維護技術設備。" },
+            { text: "I repair cars and fix engines in a garage.", ans: "Mechanic", hint: "我在修車廠修理汽車和引擎。" },
+            { text: "I show tourists around famous places and explain history.", ans: "Tour guide", hint: "我帶遊客參觀著名景點並解釋歷史。" },
+            { text: "I work on an airplane and make sure passengers are safe.", ans: "Flight attendant", hint: "我在飛機上工作並確保乘客安全。" },
+            { text: "I fly airplanes and transport people across the world.", ans: "Pilot", hint: "我駕駛飛機將人們運送到世界各地。" },
+            { text: "I create new styles of clothes and draw beautiful dresses.", ans: "Fashion designer", hint: "我創造新的服裝款式並畫出美麗的裙子。" },
+            { text: "I make, fix, or change clothes to fit people perfectly.", ans: "Tailor", hint: "我製作、修理或修改衣服以符合人們的身材。" },
+            { text: "I help people look beautiful by doing their makeup or skin care.", ans: "Beautician", hint: "我透過化妝或皮膚護理幫人們變漂亮。" },
+            { text: "I cut and style people's hair in a salon.", ans: "Hairdresser", hint: "我在美髮沙龍幫人們剪頭髮和造型。" },
+            { text: "I work on a ship and travel across the ocean.", ans: "Sailor", hint: "我在船上工作並橫渡海洋。" },
+            { text: "I am the leader of a ship or a large airplane.", ans: "Captain", hint: "我是船隻或大型飛機的領導者。" },
+            { text: "I go out to the sea to catch fish with a net or a line.", ans: "Fisherman", hint: "我出海用網或釣線捕魚。" },
+            { text: "I take care of flowers and plants in a garden.", ans: "Gardener", hint: "我在花園裡照顧花卉和植物。" },
+            { text: "I sell beautiful flowers and plants in a flower shop.", ans: "Florist", hint: "我在花店賣美麗的花朵和植物。" }
+        ];
+
+        let currentStep = 0;
+        let basicScore = 0;
+        let advScore = 0;
+        let quizData = [];
+        let studentName = "";
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value;
+            if (!studentName.trim()) {
+                alert("請輸入姓名！");
+                return;
+            }
+            
+            const baseSet = [...vocabulary].sort(() => 0.5 - Math.random()).slice(0, 25);
+            const basicQuiz = baseSet.map(v => ({
+                type: 'basic', en: v.en, zh: v.zh,
+                options: shuffleArray([v.zh, ...getRandomZh(v.zh, 2)])
+            }));
+
+            const advSet = [...advancedQuestions].sort(() => 0.5 - Math.random());
+            const advancedQuiz = advSet.map(q => ({
+                type: 'adv', text: q.text, ans: q.ans, hintZh: q.hint,
+                options: shuffleArray([q.ans, ...getRandomEn(q.ans, 2)])
+            }));
+
+            quizData = [...basicQuiz, ...advancedQuiz];
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function getRandomZh(exclude, count) {
+            return vocabulary.filter(v => v.zh !== exclude).sort(() => 0.5 - Math.random()).slice(0, count).map(v => v.zh);
+        }
+
+        function getRandomEn(exclude, count) {
+            return vocabulary.filter(v => v.en !== exclude).sort(() => 0.5 - Math.random()).slice(0, count).map(v => v.en);
+        }
+
+        function shuffleArray(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentStep];
+            document.getElementById('quiz-progress').innerText = `${currentStep + 1} / ${quizData.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / quizData.length) * 100}%`;
+            
+            const levelLabel = document.getElementById('quiz-level');
+            if (q.type === 'basic') {
+                levelLabel.innerText = "第一階段：單字聽力";
+                levelLabel.className = "text-blue-500";
+            } else {
+                levelLabel.innerText = "第二階段：情境理解";
+                levelLabel.className = "text-orange-500";
+            }
+            
+            document.getElementById('hint-btn').classList.toggle('hidden', q.type === 'basic');
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('hint-en').innerText = q.text || "";
+            document.getElementById('hint-zh').innerText = q.hintZh || "";
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full py-4 px-6 bg-white border-2 border-gray-100 rounded-2xl text-left font-medium hover:border-blue-500 hover:bg-blue-50 transition-all btn-hover shadow-sm";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt);
+                container.appendChild(btn);
+            });
+
+            playAudio();
+        }
+
+        function playAudio() {
+            const q = quizData[currentStep];
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance();
+            msg.text = q.type === 'basic' ? q.en : q.text;
+            msg.lang = 'en-US';
+            msg.rate = 0.75;
+            window.speechSynthesis.speak(msg);
+        }
+
+        function showHint() {
+            document.getElementById('hint-box').classList.remove('hidden');
+        }
+
+        function checkAnswer(selected) {
+            const q = quizData[currentStep];
+            const correct = q.type === 'basic' ? q.zh : q.ans;
+            
+            if (selected === correct) {
+                if (q.type === 'basic') {
+                    basicScore += 2;
+                } else {
+                    advScore += 2;
+                }
+            }
+
+            currentStep++;
+            if (currentStep < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('display-name').innerText = studentName;
+            document.getElementById('score-basic').innerText = basicScore;
+            document.getElementById('score-adv').innerText = advScore;
+            document.getElementById('score-total').innerText = basicScore + advScore;
+        }
+    </script>
+</body>
+</html>
